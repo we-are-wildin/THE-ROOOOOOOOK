@@ -14,14 +14,6 @@
 > *"Click the rook."*
 > — Everyone who has ever played this game, and also the game
 
-<p align="left">
-  <img src="https://img.shields.io/badge/claude-%23D97757.svg?style=for-the-badge&logo=claude&logoColor=white" alt="Claude" />
-  <img src="https://img.shields.io/badge/rust-%23000000.svg?style=for-the-badge&logo=rust&logoColor=white" alt="Rust" />
-  <img src="https://img.shields.io/badge/Fuck%20it-Ship%20it-blue?style=for-the-badge" alt="Fuck it">
-   <img src="https://img.shields.io/badge/LICENSE-THE%20UNLICENSE-red?style=for-the-badge" alt="LICENSE">
-</p>
-
-
 **THE ROOOOOOOOK** is a clicker game the way a staring contest is a sport: technically yes, and you will lose.
 
 **Rooks stolen to date:** every single one. Nobody has ever won. There is no winning. There is only a number, and a man who is thirsty.
@@ -34,16 +26,20 @@
 2. [How To Play](#how-to-play)
 3. [The Threat: Dehydrated Levy](#the-threat-dehydrated-levy)
 4. [Rook Fragments](#rook-fragments)
-5. [The Sound Design](#the-sound-design)
-6. [Installation](#installation)
-7. [FAQ](#faq)
-8. [System Requirements](#system-requirements)
-9. [Technical Specifications](#technical-specifications)
-10. [Building From Source](#building-from-source)
-11. [Quality Assurance](#quality-assurance)
-12. [Known Issues](#known-issues)
-13. [Roadmap](#roadmap)
-14. [Credits & Legal](#credits--legal)
+5. [The Shop](#the-shop)
+6. [Normal Levy](#normal-levy)
+7. [The Sound Design](#the-sound-design)
+8. [Installation](#installation)
+9. [No Escape](#no-escape)
+10. [One Rook At A Time](#one-rook-at-a-time)
+11. [FAQ](#faq)
+12. [System Requirements](#system-requirements)
+13. [Technical Specifications](#technical-specifications)
+14. [Building From Source](#building-from-source)
+15. [Quality Assurance](#quality-assurance)
+16. [Known Issues](#known-issues)
+17. [Roadmap](#roadmap)
+18. [Credits & Legal](#credits--legal)
 
 ---
 
@@ -76,7 +72,7 @@ There are exactly three rules, and you will break the third one.
 | 2 | Watch the number go up. | Trivial |
 | 3 | Do **not** click too fast. | You have never been able to resist |
 
-That's it. **Turn your volume on.** Levy is quiet at first. He does not stay quiet. There is no tutorial. There is a tiny grey "click the rook" that fades away after your first click, like the last shred of your dignity.
+That's it. **Turn your volume on.** Levy is quiet at first. He does not stay quiet. There is no tutorial. There is a tiny grey "click the rook" that fades away after your first click, like the last shred of your dignity. Underneath it, in even smaller letters, is a tiny hint about the **P** key. Pay attention to the P key, because it disappears the moment you click the rook, and so does the P key.
 
 ### Controls
 
@@ -84,7 +80,8 @@ That's it. **Turn your volume on.** Levy is quiet at first. He does not stay qui
 |-------|--------|
 | Left mouse button, on the rook | Rook goes up |
 | Left mouse button, anywhere else | Nothing. The void does not care. |
-| Keyboard | Decorative |
+| **P** | Opens the menu **before your run starts** (before your first click on the rook), closes it again. After that, it does nothing. Details in [The Shop](#the-shop). |
+| Any other key | Decorative |
 
 ---
 
@@ -112,7 +109,7 @@ Levy is a creature of simple needs and very slow movement. He pays attention to 
 1. The creeping sound cuts out. Silence. Then **the Rook Sound** plays, at full volume, all the way through.
 2. Levy walks off with the rook, like it's a perfectly normal thing to do. In the same instant, and entirely behind your back, **you are paid in Rook Fragments** (more on those below).
 3. The rook is carried away at a slight tilt. It does not consent.
-4. The game waits for the sound to finish, because we respect the art, and then closes itself. **No "Game Over" screen. No retry button. No dignity.**
+4. The game waits for the sound to finish, because we respect the art, and then closes itself. **You cannot close it early.** The X button, Alt+F4, and the taskbar's "Close window" are all ignored until Levy is done. **No "Game Over" screen. No retry button. No escape. No dignity.**
 5. A pop-up appears. It says:
 
    ```
@@ -156,7 +153,7 @@ Not by clicking a lot. Not by clicking a little. Not by closing the game at a "g
 | 100 | 20 |
 | 1,000 | 200 (please go outside) |
 
-You're paid **the instant Levy touches the rook**, and it's saved to disk right then. If you slam Alt+F4 during the getaway, the fragments are still yours. Levy is a thief, not a cheat.
+You're paid **the instant Levy touches the rook**, and it's saved to disk right then. You can't slam Alt+F4 during the getaway to get away (see [No Escape](#no-escape)), but even if you killed the game from Task Manager, the fragments are still yours. Levy is a thief, not a cheat.
 
 ### Seeing them
 
@@ -164,9 +161,7 @@ Close the game. Open it again. A **gold number** slides down from the top right 
 
 ### What can you spend them on?
 
-Nothing.
-
-*Yet.* Every great currency starts out useless. Salt, tulips, and the Beanie Baby all started out exactly this valuable.
+[The Shop](#the-shop). Press **P**.
 
 ### Where they live
 
@@ -180,16 +175,109 @@ It contains one line, like `fragments=12`. You can delete it to reset your fragm
 
 ---
 
+## The Shop
+
+You've been taking losses for a while now. Time to *invest in* your losses.
+
+### Opening it
+
+1. **Press P** to open the menu (before your first click on the rook, see below). A **SHOP** button slides up in the bottom left.
+2. **Click SHOP.** The *whole window* slides open to the left, like an overstuffed suitcase, and a sidebar full of overpriced items is revealed. At the same time, your gold Rook Fragments total slides down from the top right so you can watch it shrink.
+3. **Press P again** and every menu closes, the window snaps back, and the gold number slides away.
+
+While you're in P mode, **the game is frozen**. You can't click the rook, Levy doesn't move, and the Approach Sound goes quiet. The game dims a little so you remember it's on pause and not actually broken.
+
+### The "shop before the run" rule
+
+**The shop is only open before your run starts.** Your run begins the instant you click the rook for the first time. From that moment until Levy takes the rook, pressing P does nothing. Not when Levy is far away, not after you've calmed down, not after you've stopped clicking for a full minute to "just check something." The little *press P to open menu* hint vanishes at your first click as a polite warning.
+
+This is on purpose. A shop you can open mid-run is a pause button you can use to hide from Levy, and pausing the game in the middle of a chase is called *cheating*. He has seen it before.
+
+So the shop is for **preparing**. Buy your shields, buy your water, close the menu, and *then* click the rook, knowing you can't change your mind. Whatever you walk in with is whatever you've got.
+
+### What's for sale
+
+| Item | Price | What it does |
+|------|-------|--------------|
+| <img src="assets/icon_shield.png" width="32" align="center"> **Levy Protection** | **75** RF | Blocks Levy for **one strike**, then it breaks. You can hold up to **3** per run. |
+| <img src="assets/icon_water.png" width="32" align="center"> **Glass of Water** | **60** RF | Hydrates Levy. Stackable (no limit). Every glass makes it more likely that Levy shows up as [**Normal Levy**](#normal-levy). |
+
+#### Levy Protection
+
+When a *Dehydrated* Levy reaches the rook and you have a shield, the shield **bursts** in a ring of blue light, **BLOCKED!** floats up, and Levy gets knocked back about a quarter of the way along his path. You also get a free breather: your click spree is wiped, so he doesn't just walk right back in. One strike, one shield. If you have three, you get three. If you have none, you get **Rook**.
+
+#### Glass of Water
+
+Each glass takes **20% of the remaining chance** that Levy stays dehydrated. So:
+
+| Glasses | Chance a new Levy is a Normal Levy |
+|---------|-----------------------------------|
+| 0 | 0% |
+| 1 | 20% |
+| 2 | 36% |
+| 3 | 49% |
+| 5 | 67% |
+| 10 | 89% |
+
+It never quite hits 100%. Some Levys are just thirsty no matter what you do. The shop even does the math for you: the current chance is printed right on the card.
+
+### How it works with your wallet
+
+- Purchases come out of your Rook Fragments **immediately, and permanently**. They're saved the moment you buy. No refunds, no "quit to get my money back."
+- **Items only last for the current run.** A run ends when Levy takes the rook. If you quit with unused shields in your pocket, they vanish. They don't come back next time. Neither does the rook.
+- What you're carrying shows in the top left of the window (a tiny shield and glass with an `x3` and an `x1` next to them) so you always know what you have.
+- The buy button turns **red** if you can't afford something, and says **MAX** when you're at 3 shields.
+
+---
+
+## Normal Levy
+
+<p align="center">
+  <img src="assets/normal_levy.png" alt="Normal Levy: a bearded man with round glasses, a big smile, and a purple-teal hoodie" width="160">
+</p>
+
+If you've bought some water, a different Levy might show up. He's well-hydrated. He's well-adjusted. He smiles. He is **Normal Levy**, and he's the best thing that will ever happen to your rook.
+
+You can tell him apart immediately, because **the room does not turn red**, the rook does not tremble, and he's not looking at you like a man who hasn't had water since the previous patch.
+
+### What he does
+
+When Normal Levy reaches the rook, he doesn't steal it. He:
+
+1. **Multiplies your current points by 1.1.** (A golden **x1.1** floats up from the number. Rounded *up*, so he's always worth at least +1 point. He's generous.)
+2. **Moves the rook one square.** A chessboard fades in behind the rook and slides by exactly one square, like the rook got shoved to the next tile. It moves like a real rook: straight up, down, left, or right, *away* from where Levy came from.
+3. **Strolls off.** The board fades out. He leaves. You keep clicking. Nobody is stolen from, which feels deeply strange.
+
+Since fragments are paid out based on your points when you're eventually caught, Normal Levy is basically a **10% payout boost**, per visit, handed to you by a very friendly man. Every glass of water is an investment in that man.
+
+### Spotting the difference
+
+| | Dehydrated Levy | Normal Levy |
+|---|---|---|
+| Mood | Thirsty | Hydrated |
+| Screen turns red as he approaches | Yes | No |
+| Rook trembles | Yes | No |
+| Reaches the rook | Steals it, game over | Points x1.1, pushes it a square |
+| Blocked by Levy Protection | Yes | Not needed |
+| Sound | The Approach Sound | The same Approach Sound (you don't get to know in advance) |
+
+Yes, he uses the same scary sound. A Normal Levy sneaking up on you with the dread music is the funniest kind of surprise. That was the intention.
+
+---
+
 ## The Sound Design
 
-Two sounds. That's the whole soundtrack. We're minimalists, or we ran out of budget, which is the same thing but more fun to say.
+Three sounds. That's the whole soundtrack. We're minimalists, or we ran out of budget, which is the same thing but more fun to say.
 
 | Sound | When it plays | What it does |
 |-------|---------------|--------------|
 | **The Approach Sound** | While Levy is on his way | Loops. Starts as a barely-there whisper the moment he sets off, and gets **louder the closer he gets**. By the time he's next to the rook it is at full volume and you are sweating. |
 | **The Rook Sound** | The instant the rook is stolen | Plays once, at full volume, start to finish. The game will not close until it's done. |
+| **The Buy Sound** | Whenever you successfully buy something in the shop | A short, satisfying blip. Plays once per purchase. If you can't afford it, you get silence and a red button, which is worse. |
 
 The volume is tied directly to how close Levy is, not to how fast you click. So if you panic, slow down, and he turns back, the sound fades back down with him. Your ears will tell you how much trouble you're in before your eyes do. This is called "audio-driven dread," and we invented it just now.
+
+While you're in the shop (P mode), the Approach Sound is paused. Even Levy respects the shop.
 
 **Pro tip:** play with headphones. **Anti-pro tip:** play with headphones at night. **Actual advice:** please don't.
 
@@ -201,7 +289,7 @@ The volume is tied directly to how close Levy is, not to how fast you click. So 
 2. Double-click `THE_ROOOOOOOOK.exe`.
 3. That's the whole installation.
 
-There is no installer. There is no launcher. There is no account. There is no "Please sign in to continue clicking." It doesn't need the internet, because the rook is already here, and so is Levy.
+There is no installer. There is no launcher. There is only **one** of it: see [One Rook At A Time](#one-rook-at-a-time) below. There is no account. There is no "Please sign in to continue clicking." It doesn't need the internet, because the rook is already here, and so is Levy.
 
 ### "Windows protected your PC"
 
@@ -210,6 +298,40 @@ Windows will probably show you a blue box saying it doesn't recognize this app. 
 Click **More info → Run anyway**. The `.exe` isn't signed because a code-signing certificate costs real money, and that money is currently being spent on glasses of water for Levy.
 
 If your antivirus gets suspicious too, I understand. A small program that opens a window and then *deliberately closes itself and shouts "Rook" at you* does look a little shady.
+
+---
+
+## No Escape
+
+Once Levy touches the rook, **you cannot close the game.**
+
+For the roughly 4 seconds it takes him to carry the rook away and for the Rook Sound to finish, every way of closing the window is ignored:
+
+- The **X** button: nothing.
+- **Alt+F4**: nothing.
+- Right-clicking the taskbar icon and choosing **Close window**: nothing.
+
+You're not being held hostage; you're being held *witness*. Levy is carrying your rook off screen, and you are going to watch it happen, and hear the entire sound, and *then* the game will close itself, and *then* you get the pop-up.
+
+Outside the getaway the window closes the normal way, instantly. Close the game while Levy is still shuffling toward you and it just closes. (You earn **nothing**, as usual: see [the one rule](#the-one-rule).) The only time it's off limits is the moment the rook is actually being taken.
+
+Task Manager can still kill the game, because Windows isn't *that* easily bossed around, but that's just rude. Your Rook Fragments were saved the instant Levy touched the rook, so you'll still get paid. You'll just have missed the show.
+
+---
+
+## One Rook At A Time
+
+You can't run two copies of THE ROOOOOOOOK at once. There is exactly one rook in this universe, and it is not going to be cloned so you can hedge your bets against Levy.
+
+If you try to launch a second copy while one is already running:
+
+1. The second copy **refuses to start.**
+2. The window of the copy that *is* running gets dragged to the front of your screen (and un-minimized, if you'd hidden it), so you can see where your rook has been the whole time.
+3. A little pop-up tells you: *"THE ROOOOOOOOK is already running. One rook is enough."*
+
+Once the first copy closes (or Levy takes the rook, and the game closes itself), you can start a new one. Fair warning: after the rook is stolen, the game spends its last few seconds finishing the Rook Sound, and during that time it still counts as running. Levy takes a moment to leave the building.
+
+This also means two copies can never fight over your save file. Your Rook Fragments are safe from your own enthusiasm.
 
 ---
 
@@ -244,6 +366,45 @@ A: Nowhere. You left. The rook is unharmed and you have nothing. Come back when 
 
 **Q: Why didn't the gold number show up?**\
 A: You have 0 fragments. Get caught first. We said that already, a lot.
+
+**Q: Why can't I close the game when Levy takes the rook?**\
+A: Because that's the whole point of Levy taking the rook. The X button, Alt+F4, and the taskbar close are all ignored until he's finished. The game closes itself a few seconds later, right after the Rook Sound ends.
+
+**Q: Does the game just never close?**\
+A: It closes normally the rest of the time. The no-escape rule only applies during the getaway, which lasts under four seconds. Then it closes itself.
+
+**Q: I tried to close the game during the getaway. Did I lose my fragments?**\
+A: No. You were paid the instant Levy touched the rook, and it was saved right then. You just didn't get to leave early.
+
+**Q: Why won't a second copy of the game open?**\
+A: One rook, one Levy, one game at a time. If a copy is already running, the second one refuses to start and pulls the first one to the front of your screen instead. Close the first one (or lose the rook) and you can start another.
+
+**Q: I double-clicked the game and nothing happened, just a pop-up?**\
+A: The pop-up says it's already running. Look for the window: it should have just jumped to the front. If it didn't, check your taskbar. The rook is in there somewhere.
+
+**Q: Can I get around it by copying the .exe somewhere else?**\
+A: No. The lock isn't about the file, it's about *the game*. A copy of a copy is still a copy, and Levy only has one of him.
+
+**Q: Why won't the menu open when I press P?**\
+A: Your run has already started. The menu only opens *before* your first click on the rook. Once you've clicked the rook, P does nothing until the run is over, so you can't pause your way out of a chase. The shop is for preparing, not for panicking.
+
+**Q: Why did the window just slide open to the left?!**\
+A: You clicked SHOP. The window is the shop. The shop is the window. Don't think about it too hard.
+
+**Q: What happens to my shields if I quit?**\
+A: They're gone. Items last for one run. Your Rook Fragments (what's left after shopping) are saved, though.
+
+**Q: I bought something and then closed the game. Where's my money?**\
+A: Spent. Purchases are saved the second you make them, so you can't buy things and then quit to get a refund. We've met you.
+
+**Q: Which Levy is that?**\
+A: If the room is turning red and your rook is shaking, it's Dehydrated Levy, and you should stop clicking. If he's smiling and nothing is scary, it's Normal Levy, and you're fine. If you have no idea, you haven't bought any water, so it's definitely Dehydrated Levy.
+
+**Q: Does Levy Protection block Normal Levy?**\
+A: There's nothing to block. Normal Levy is nice. He just wants to push your rook one square and increase your score.
+
+**Q: Why can't I buy a 4th shield?**\
+A: The cap is 3 per run. Levy only needs to win once.
 
 **Q: Can I mute it?**\
 A: You can turn your PC's volume down. You cannot turn Levy down. These are different things.
@@ -289,7 +450,8 @@ A: Dehydrated Levy is a creature. A mythical one. If he resembles anyone, that's
 | **RAM** | Enough for one rook | Enough for one rook and one Levy |
 | **GPU** | Something with OpenGL | Something with OpenGL that believes in itself |
 | **Sound** | Anything that makes noise | Anything that makes noise *and* regret |
-| **Storage** | About 2.2 MB (that's the rook, Levy, one font, two sounds, and some regret), plus a save file the size of a sneeze | About 2.2 MB |
+| **Storage** | About 2.3 MB (that's the rook, two Levys, one font, three sounds, two shop icons, and some regret), plus a save file the size of a sneeze | About 2.3 MB |
+| **Screen width** | At least ~1200 px of room for the window to slide open (it grows to 1180 px wide) | A big monitor and no fear of expansion |
 | **Internet** | Never | Absolutely not |
 | **Mouse** | Required | A good one, you're going to need to restrain it |
 | **Patience** | Required | Required |
@@ -315,6 +477,14 @@ For people who like technical specifications, which is to say, nobody, but here 
 - **Rook Fragments payout:** points ÷ 5, rounded down, paid and saved the moment Levy grabs the rook
 - **Save file:** `%APPDATA%\THE_ROOOOOOOOK\save.txt`, one line of plain text, written safely (to a temp file, then swapped in) so a crash mid-save can't eat your fragments
 - **Fragments banner:** gold, top right, slides in over 0.6 s while counting up (longer counts for bigger totals, 0.8 s to 3 s), holds for 0.9 s, slides out over 0.6 s
+- **No escape:** the game takes over the window's close request, so the X button, Alt+F4, and taskbar "Close window" all become a flag the game checks every frame. Outside the getaway the game honors it immediately. During the getaway (the 3.8 seconds after Levy touches the rook) it ignores it. A close request that arrives on the same frame as the theft loses
+- **Single instance:** a named Windows mutex (`Local\THE_ROOOOOOOOK_single_instance`, one per login session). A second copy finds the mutex already taken, brings the first copy's window to the front, shows a pop-up, and exits. The lock is released automatically when the game exits, however it exits (even a crash), so it can't get stuck. The little `--rook` pop-up helper skips this check, otherwise it could never say "Rook"
+- **Window:** 800 × 640 normally; when the shop is open it **really** grows to 1180 × 640, moving its left edge outward so the game stays exactly where it was on your screen. If your window is within 380 pixels of the left edge of your main screen, it stops at the edge and the game gets nudged right instead
+- **Shop prices:** Levy Protection 75 RF (max 3 per run), Glass of Water 60 RF (no max)
+- **Normal Levy odds:** `1 − 0.8ⁿ` for `n` glasses of water, rolled once each time Levy appears
+- **Normal Levy payout:** points × 1.1, rounded up (`ceil`), done in whole-number math so there's no floating-point nonsense
+- **Levy Protection knock-back:** sends Levy back to 25% of his path and wipes your click spree
+- **Menu lock:** P only opens the menu before the run starts. The run starts with your first click on the rook, and from then on P is ignored for good (closing a menu that's already open always works, but you can't click the rook while one is open, so that can't happen mid-run)
 - **Levy detection threshold:** 7 clicks within the last 1 second
 - **Levy approach speed:** starts slow, gets faster the more you click. His whole journey takes anywhere from a few seconds (frenzy) to... well, he'll make it, eventually.
 - **Levy retreat speed:** a leisurely 5% of the path per second
@@ -383,18 +553,33 @@ This also works. It's the same game. It's the same rook. Levy is equally thirsty
 cargo test
 ```
 
-There are **seven** tests. The first four check that Levy:
+There are **sixteen** tests. The first four check that Levy:
 
 1. Never shows up if you click like a calm, well-adjusted adult
 2. Eventually takes the rook if you mash the mouse like a gremlin, but *not instantly* (he's slow, he's thirsty, give him a moment)
 3. Gives up and goes home if you calm down
 4. Gets *louder*, never quieter, as he gets closer (the Approach Sound only ever goes up)
 
-The other three are about money:
+The next three are about money:
 
 5. Pay out exactly 1 Rook Fragment per 5 points, rounding down
 6. The save file round-trips, and shrugs off garbage (`fragments=banana` is treated as zero, as it should be)
 7. The gold banner slides in, only ever counts *up*, lands on exactly your total, holds, leaves, and then is gone
+
+The last eight are about the shop and its inhabitants:
+
+8. Prices, the 3-shield cap, and purchases: a failed purchase costs *nothing*, and the 4th shield is refused for free
+9. Glasses of water raise the Normal Levy chance with every glass, and it never reaches 100%
+10. Normal Levy multiplies points by 1.1, rounding up (`10 → 11`, `11 → 13`, `1 → 2`, and `u64::MAX` stays `u64::MAX`, because no one is that good)
+11. The menu only opens before the run starts, and is locked for good after the first click
+12. A shield knocks Levy back and clears the click spree
+13. Normal Levy pushes the rook the way a rook would move (never diagonally, that's a bishop's job)
+14. The chessboard slides exactly one square, never backwards, and Levy leaves after
+15. The window slides open smoothly, stops at the edge of your main screen instead of falling off it, and doesn't get confused by a monitor to the left of your main one
+
+And one more, because we were on a roll:
+
+16. Only one copy of the game can get in at a time. The second *and* third copies are refused, and once the first copy is gone a new one is let in
 
 Yes, we wrote unit tests for a man's emotional journey. That's how seriously this project takes itself, which is not at all, but with great rigor.
 
@@ -407,9 +592,10 @@ The QA department consisted of:
 - 🧪 One Linux machine
 - 🤖 One robot that clicked at about 12 clicks per second without feeling anything
 - 🖥️ One virtual monitor that nobody was watching
-- ⚖️ Four unit tests
+- ⚖️ Sixteen unit tests
 - 🔊 One virtual sound card, with a recording device taped to it (figuratively)
 - 💾 One scratch save folder that was deleted and re-created more times than anyone should admit
+- 🧑 One **real human** with a **real Windows PC**, who is the only reason any of this counts
 
 Using this setup, we confirmed that:
 
@@ -424,10 +610,34 @@ Using this setup, we confirmed that:
 - ✅ Getting caught writes the correct fragment count to the save file
 - ✅ Reopening the game slides the gold number in from the top right, counts up to the right total, holds, and slides away, and just *opening* the game never changes your total
 - ✅ A brand-new player with 0 fragments does not see a banner
+- ✅ Pressing **P** shows the SHOP button, and the game dims and freezes
+- ✅ Clicking SHOP slides the window open **to the left** (800 → 1180 wide, left edge moved out 380 px, game area unmoved), and pressing P again snaps it back to its original size and place
+- ✅ The currency slides down when the shop opens, shows the balance, and counts down as you buy
+- ✅ Buying: the right amount comes out, the save file updates immediately, the 4th shield is refused, the item counts show in the top left, and a broke player gets a red button
+- ✅ Pressing **P** before the first click opens the menu, and pressing it again closes it
+- ✅ After the first click on the rook, **P does nothing**, even after 4 seconds of not clicking at all (this one used to be a bug: the old lock only covered the first second after a click), and the "press P" hint is gone
+- ✅ Clicking where the SHOP button would be, mid-run, does nothing: the window stays 800 wide
+- ✅ With 12 glasses of water, Normal Levy shows up (no red screen), strikes for x1.1, and the chessboard slides one square and fades
+- ✅ With 3 shields, exactly 3 strikes get blocked (ring, "BLOCKED!", HUD count drops) and the 4th takes the rook and pays out fragments
+- ✅ Closing the window normally (a real close request, the same message the X button sends) still shuts the game right away when Levy isn't taking the rook
+- ✅ Close requests during the getaway are ignored: 11 in a row did nothing, and the game closed itself on schedule (about 3.9 seconds after the catch), with the "Rook" pop-up right after
+- ✅ Launching the game a second (and third, and fourth) time while one is running is refused, and there is still exactly one game window afterwards
+- ✅ The "Rook" pop-up helper still works while a game is running, and once the first copy is closed a new one can start
 
-What a real human has confirmed: the game (rook, Levy, **and the audio**) works on a real Windows PC, which they announced to the world as "LMAO IT WORKS." That's the gold standard of QA.
+### The human review
 
-What we have **not** done: run the *Rook Fragments* update on a real Windows machine yet. That part was tested on the Linux build against a fake monitor, a fake sound card, and a robot with no feelings. If it misbehaves on Windows, that's a bug, and the bug is welcome to fight Levy.
+A real human ran the game on a real Windows PC, and the verdicts so far are:
+
+| Version | Verdict |
+|---------|---------|
+| Rook, Levy, and the audio | **"LMAO IT WORKS"** |
+| Rook Fragments, the Shop, the window sliding open to the left, Normal Levy, and the Buy Sound | **"PEAK AT ITS FINEST"** |
+
+That means the scariest part of this project, which was asking Windows to resize and move the game window about 20 times in a third of a second, **survived contact with a real PC**. The fake monitor and the robot said it would. Now an actual human with an actual monitor agrees. That's the gold standard of QA, and it is also the only standard we have.
+
+What we have **not** done: have a human try the one-copy-at-a-time rule or the no-escape rule on a real Windows PC yet. The no-escape rule was tested on Linux with real window-close messages, and on Windows it uses the same mechanism (the game's own handling of the close request), but the real Windows run is still pending.
+
+Also not done: have a human try the one-copy-at-a-time rule on a real Windows PC yet. It was tested for real on Linux (a second launch gets refused in a few milliseconds and the first window stays put), and the Windows version uses a standard Windows "mutex" that compiles and links cleanly, but the real Windows run is still pending. And we haven't tested on every Windows machine ever made. Yours might be different. If something misbehaves, that's a bug, and the bug is welcome to fight Levy.
 
 ---
 
@@ -440,7 +650,11 @@ What we have **not** done: run the *Rook Fragments* update on a real Windows mac
 - **Sometimes Levy gets super close to the rook but then you slow down and he goes away.** This is not a bug. This is *suspense*.
 - **The Approach Sound restarts from the beginning every time Levy comes back.** That's not a bug, that's the sound of dread being recycled.
 - **You can't earn Rook Fragments if you never get caught.** Working as intended. Patience is poverty.
-- **Rook Fragments currently buy nothing.** Also working as intended. See: every currency in its first week.
+- **You can't close the game during the getaway.** That's on purpose. It takes under four seconds. Breathe.
+- **You can't run two copies, even if you really want to.** That's the point. Also, during the few seconds after Levy takes the rook, the dying game still counts as running, so a too-eager relaunch will be politely refused.
+- **Items don't carry over to the next run.** Shields and water last until the rook is taken or you quit. Rich people lose things too.
+- **You can't open the shop once your run has started.** Not mid-chase, not when Levy is far away, not when you've been standing still for a minute. Shop *before* you click.
+- **Normal Levy uses the same scary sound as the other Levy.** Not a bug. A trap.
 - **Levy sometimes shuffles right behind the number.** This is a feature. He knows what he's doing.
 - **Clicking the rook 61 times makes you feel powerful.** This is a known side effect. It will pass.
 
@@ -455,7 +669,8 @@ Planned features, in order of priority:
 - [x] A man who wants the rook
 - [x] Sound, so you can hear him coming
 - [x] Rook Fragments, so losing feels like progress
-- [ ] Something to spend Rook Fragments on *(we'll see)*
+- [x] Something to spend Rook Fragments on
+- [ ] A *third* thing to spend Rook Fragments on *(we can only dream)*
 - [ ] Water for Levy *(never)*
 - [ ] **THE ROOOOOOOOK 2: Queen's Gambit: Levy's Revenge** *(never)*
 - [ ] Multiplayer: one person is the rook, the other is Levy *(never)*
@@ -471,7 +686,10 @@ Planned features, in order of priority:
 - **Rook:** Provided by the author, who stands by their rook
 - **Levy:** Provided by the author, who is responsible for Levy
 - **Rook Fragments icon:** One rook, drawn from the original, cracked from an impact point and thrown apart, with gold sparkles added for tragic glamor
-- **Sounds:** Provided by the author (the Approach Sound and the Rook Sound), converted from MP3 to OGG so the game could play them
+- **Sounds:** The Approach Sound and the Rook Sound are provided by the author, converted from MP3 to OGG so the game could play them
+- **Buy Sound:** Sound effect by **[alexzavesa](https://pixabay.com/vi/users/alexzavesa-24262182/)** on [Pixabay](https://pixabay.com/), converted from MP3 to OGG so the game could play it
+- **Normal Levy:** Provided by the author, who has seen Levy hydrated and wanted the world to see it too
+- **Shop icons (Levy Protection and Glass of Water):** One shield with a rook on it, one glass of water. Drawn for this project
 - **Font:** [DejaVu Sans Bold](https://dejavu-fonts.github.io/), used under its own very generous free license
 - **Engine:** [macroquad](https://github.com/not-fl3/macroquad), a small, fast Rust game library that had no idea it would end up here
 - **Compiled by:** An AI in a sandbox, directed by a human with a very clear vision (the vision was: Rook)
