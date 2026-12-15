@@ -4,6 +4,10 @@
 // will slowly shuffle toward the rook. If he reaches it, he takes the rook,
 // the game closes itself, and a pop-up says "Rook". That's the whole game.
 //
+// Rook Fragments: the ONLY way to earn them is to get caught by Levy. At the moment he
+// takes the rook you're paid (points / 5) fragments, saved to disk. Next launch, a gold
+// counter slides in from the top right and ticks up to your total, then slides away.
+//
 // Audio: a looping sound that gets louder the closer Levy gets, and a one-shot
 // sound when the rook is stolen (the game waits for it to finish before closing).
 
@@ -12,6 +16,7 @@
 
 use macroquad::audio::{load_sound_from_bytes, play_sound, set_sound_volume, stop_sound, PlaySoundParams, Sound};
 use macroquad::prelude::*;
+use std::path::PathBuf;
 
 const WIN_W: i32 = 800;
 const WIN_H: i32 = 640;
@@ -19,6 +24,9 @@ const WIN_H: i32 = 640;
 const ROOK_PNG: &[u8] = include_bytes!("../assets/rook.png");
 const LEVY_PNG: &[u8] = include_bytes!("../assets/levy.png");
 const FONT_TTF: &[u8] = include_bytes!("../assets/font.ttf");
+const FRAGMENTS_PNG: &[u8] = include_bytes!("../assets/rook_fragments_small.png");
+
+const GOLD: Color = Color { r: 1.0, g: 0.80, b: 0.20, a: 1.0 };
 const APPROACH_OGG: &[u8] = include_bytes!("../assets/approach.ogg");
 const ROOK_OGG: &[u8] = include_bytes!("../assets/therook.ogg");
 
@@ -49,6 +57,70 @@ mod logic {
     /// appears, full blast when he's about to grab the rook.
     pub fn approach_volume(progress: f32) -> f32 {
         (0.04 + 0.96 * progress.clamp(0.0, 1.0).powf(0.8)).clamp(0.0, 1.0)
+    }
+
+    // ---------------------------------------------------------------- Rook Fragments
+
+    /// Points you need per Rook Fragment when Levy catches you.
+    pub const POINTS_PER_FRAGMENT: u64 = 5;
+    /// How long the gold counter slides in / out (seconds).
+    pub const BANNER_SLIDE_SECS: f32 = 0.6;
+    /// How long the gold counter sits there once it has finished counting.
+    pub const BANNER_HOLD_SECS: f32 = 0.9;
+
+    /// Fragments paid out when the rook is stolen after a session worth `points`.
+    pub fn fragments_for(points: u64) -> u64 {
+        points / POINTS_PER_FRAGMENT
+    }
+
+    /// Read the fragment total out of the save file's text. Anything weird counts as 0.
+    pub fn parse_save(text: &str) -> u64 {
+        text.lines()
+            .filter_map(|l| l.trim().strip_prefix("fragments="))
+            .filter_map(|v| v.trim().parse::<u64>().ok())
+            .next()
+            .unwrap_or(0)
+    }
+
+    pub fn format_save(fragments: u64) -> String {
+        format!("fragments={fragments}\n")
+    }
+
+    /// Seconds the number spends counting up: a bit longer for bigger totals.
+    pub fn count_secs(total: u64) -> f32 {
+        (0.8 + 0.5 * (total.max(1) as f32).log10()).clamp(0.8, 3.0)
+    }
+
+    #[derive(Debug, PartialEq)]
+    pub struct BannerFrame {
+        /// 0.0 = fully hidden above the window, 1.0 = fully slid in.
+        pub slide: f32,
+        /// The number to show right now (counts up from 0 to the total).
+        pub shown: u64,
+    }
+
+    /// The gold banner, `t` seconds after launch: slides down while counting up,
+    /// holds, then slides back up. `None` when there's nothing (more) to show.
+    pub fn banner_frame(t: f32, total: u64) -> Option<BannerFrame> {
+        if total == 0 || t < 0.0 {
+            return None;
+        }
+        let count = count_secs(total);
+        let hold_end = count + BANNER_HOLD_SECS;
+        let end = hold_end + BANNER_SLIDE_SECS;
+        if t >= end {
+            return None;
+        }
+        let ease_out = |x: f32| 1.0 - (1.0 - x.clamp(0.0, 1.0)).powi(3);
+        let ease_in = |x: f32| x.clamp(0.0, 1.0).powi(2);
+        let slide_in = ease_out(t / BANNER_SLIDE_SECS);
+        let slide = if t < hold_end { slide_in } else { 1.0 - ease_in((t - hold_end) / BANNER_SLIDE_SECS) };
+        let shown = if t >= count {
+            total
+        } else {
+            ((total as f64) * (ease_out(t / count) as f64)) as u64
+        };
+        Some(BannerFrame { slide, shown })
     }
 
     #[derive(Default)]
@@ -142,6 +214,61 @@ mod logic {
         }
 
         #[test]
+        fn fragments_are_paid_per_five_points() {
+            assert_eq!(fragments_for(0), 0);
+            assert_eq!(fragments_for(4), 0);
+            assert_eq!(fragments_for(5), 1);
+            assert_eq!(fragments_for(61), 12);
+            assert_eq!(fragments_for(1000), 200);
+        }
+
+        #[test]
+        fn save_file_round_trips_and_shrugs_off_garbage() {
+            assert_eq!(parse_save(&format_save(0)), 0);
+            assert_eq!(parse_save(&format_save(1234)), 1234);
+            assert_eq!(parse_save(&format_save(u64::MAX)), u64::MAX);
+            assert_eq!(parse_save(""), 0);
+            assert_eq!(parse_save("rook rook rook"), 0);
+            assert_eq!(parse_save("fragments=banana"), 0);
+            assert_eq!(parse_save("fragments=-5"), 0);
+            assert_eq!(parse_save("  fragments= 42 \n"), 42);
+        }
+
+        #[test]
+        fn gold_banner_slides_in_counts_up_holds_and_leaves() {
+            // nothing to show with no fragments
+            assert_eq!(banner_frame(0.5, 0), None);
+
+            let total = 250;
+            let first = banner_frame(0.0, total).unwrap();
+            assert_eq!(first.slide, 0.0);
+            assert_eq!(first.shown, 0);
+
+            // while it's counting, the number only ever goes up, and the slide stays in 0..=1
+            let count = count_secs(total);
+            let mut last = 0;
+            let mut t = 0.0;
+            while t < count {
+                let f = banner_frame(t, total).unwrap();
+                assert!(f.shown >= last, "number went down at t={t}");
+                assert!((0.0..=1.0).contains(&f.slide));
+                last = f.shown;
+                t += 0.01;
+            }
+
+            // finished counting: exactly the total, fully slid in
+            let held = banner_frame(count + 0.3, total).unwrap();
+            assert_eq!(held.shown, total);
+            assert_eq!(held.slide, 1.0);
+
+            // slides back up and then it's gone
+            let leaving = banner_frame(count + BANNER_HOLD_SECS + 0.3, total).unwrap();
+            assert!(leaving.slide < 1.0 && leaving.slide > 0.0);
+            assert_eq!(leaving.shown, total);
+            assert_eq!(banner_frame(count + BANNER_HOLD_SECS + BANNER_SLIDE_SECS + 0.01, total), None);
+        }
+
+        #[test]
         fn levy_gives_up_when_you_calm_down() {
             let mut d = Danger::default();
             d.progress = 0.5;
@@ -191,6 +318,39 @@ fn make_path(center: Vec2, angle: f32) -> Path {
     Path {
         start: center + dir * reach,
         end: center + dir * 165.0,
+    }
+}
+
+/// Where the save file lives (`ROOOK_SAVE_DIR` overrides the folder, handy for testing).
+fn save_path() -> Option<PathBuf> {
+    let dir = if let Some(d) = std::env::var_os("ROOOK_SAVE_DIR") {
+        PathBuf::from(d)
+    } else if cfg!(windows) {
+        PathBuf::from(std::env::var_os("APPDATA")?).join("THE_ROOOOOOOOK")
+    } else if let Some(x) = std::env::var_os("XDG_DATA_HOME") {
+        PathBuf::from(x).join("THE_ROOOOOOOOK")
+    } else {
+        PathBuf::from(std::env::var_os("HOME")?).join(".local/share/THE_ROOOOOOOOK")
+    };
+    Some(dir.join("save.txt"))
+}
+
+fn load_fragments() -> u64 {
+    save_path()
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .map(|t| logic::parse_save(&t))
+        .unwrap_or(0)
+}
+
+/// Best effort: if the disk says no, the rook just doesn't get remembered.
+fn store_fragments(total: u64) {
+    let Some(path) = save_path() else { return };
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let tmp = path.with_extension("tmp");
+    if std::fs::write(&tmp, logic::format_save(total)).is_ok() {
+        let _ = std::fs::rename(&tmp, &path);
     }
 }
 
@@ -277,6 +437,8 @@ async fn game() {
     rook_tex.set_filter(FilterMode::Linear);
     levy_tex.set_filter(FilterMode::Linear);
     let font = load_ttf_font_from_bytes(FONT_TTF).expect("font");
+    let frag_tex = Texture2D::from_file_with_format(FRAGMENTS_PNG, Some(ImageFormat::Png));
+    frag_tex.set_filter(FilterMode::Linear);
 
     // Audio is optional: if a sound can't load for some reason, the game simply runs silently.
     let approach_snd: Option<Sound> = load_sound_from_bytes(APPROACH_OGG).await.ok();
@@ -288,6 +450,11 @@ async fn game() {
     let levy_size = vec2(210.0, 210.0);
 
     let mut count: u64 = 0;
+
+    // Rook Fragments: loaded once at launch; the gold banner replays this total.
+    let mut fragments = load_fragments();
+    let banner_total = fragments;
+    let banner_start = get_time();
     let mut danger = Danger::default();
     let mut phase = Phase::Playing;
     let mut path = make_path(center, 0.0);
@@ -346,6 +513,11 @@ async fn game() {
                 }
 
                 if stolen {
+                    // The ONLY way to earn Rook Fragments: get caught. Paid and saved right now,
+                    // so it counts even if you close the game during the getaway.
+                    fragments = fragments.saturating_add(logic::fragments_for(count));
+                    store_fragments(fragments);
+
                     if let Some(snd) = &rook_snd {
                         play_sound(snd, PlaySoundParams { looped: false, volume: 1.0 });
                     }
@@ -433,6 +605,31 @@ async fn game() {
         // --- the number (always on top, always white) ---
         let pop = 1.0 + 0.12 * squish;
         draw_centered_text(&count.to_string(), &font, WIN_W as f32 / 2.0, 120.0, (96.0 * pop) as u16, WHITE);
+
+        // --- Rook Fragments banner: gold, top right, slides in counting up, then slides away ---
+        if let Some(f) = logic::banner_frame((get_time() - banner_start) as f32, banner_total) {
+            let size = 54u16;
+            let icon = 64.0;
+            let gap = 10.0;
+            let right = WIN_W as f32 - 22.0;
+            let top = -90.0 + (16.0 + 90.0) * f.slide;
+
+            let final_w = measure_text(&banner_total.to_string(), Some(&font), size, 1.0).width;
+            let text = f.shown.to_string();
+            let dims = measure_text(&text, Some(&font), size, 1.0);
+
+            draw_texture_ex(
+                &frag_tex,
+                right - final_w - gap - icon,
+                top,
+                WHITE,
+                DrawTextureParams { dest_size: Some(vec2(icon, icon)), ..Default::default() },
+            );
+            let baseline = top + icon * 0.5 + dims.height * 0.5;
+            let x = right - dims.width;
+            draw_text_ex(&text, x + 2.0, baseline + 2.0, TextParams { font: Some(&font), font_size: size, color: Color::new(0.0, 0.0, 0.0, 0.6), ..Default::default() });
+            draw_text_ex(&text, x, baseline, TextParams { font: Some(&font), font_size: size, color: GOLD, ..Default::default() });
+        }
 
         // --- tiny hint that fades after the first click ---
         if hint_alpha > 0.0 {

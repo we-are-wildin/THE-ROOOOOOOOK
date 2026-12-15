@@ -14,13 +14,6 @@
 > *"Click the rook."*
 > — Everyone who has ever played this game, and also the game
 
-<p align="left">
-  <img src="https://img.shields.io/badge/claude-%23D97757.svg?style=for-the-badge&logo=claude&logoColor=white" alt="Claude" />
-  <img src="https://img.shields.io/badge/rust-%23000000.svg?style=for-the-badge&logo=rust&logoColor=white" alt="Rust" />
-  <img src="https://img.shields.io/badge/Fuck%20it-Ship%20it-blue?style=for-the-badge" alt="Fuck it">
-   <img src="https://img.shields.io/badge/LICENSE-THE%20UNLICENSE-red?style=for-the-badge" alt="LICENSE">
-</p>
-
 **THE ROOOOOOOOK** is a clicker game the way a staring contest is a sport: technically yes, and you will lose.
 
 **Rooks stolen to date:** every single one. Nobody has ever won. There is no winning. There is only a number, and a man who is thirsty.
@@ -32,16 +25,17 @@
 1. [The Pitch](#the-pitch)
 2. [How To Play](#how-to-play)
 3. [The Threat: Dehydrated Levy](#the-threat-dehydrated-levy)
-4. [The Sound Design](#the-sound-design)
-5. [Installation](#installation)
-6. [FAQ](#faq)
-7. [System Requirements](#system-requirements)
-8. [Technical Specifications](#technical-specifications)
-9. [Building From Source](#building-from-source)
-10. [Quality Assurance](#quality-assurance)
-11. [Known Issues](#known-issues)
-12. [Roadmap](#roadmap)
-13. [Credits & Legal](#credits--legal)
+4. [Rook Fragments](#rook-fragments)
+5. [The Sound Design](#the-sound-design)
+6. [Installation](#installation)
+7. [FAQ](#faq)
+8. [System Requirements](#system-requirements)
+9. [Technical Specifications](#technical-specifications)
+10. [Building From Source](#building-from-source)
+11. [Quality Assurance](#quality-assurance)
+12. [Known Issues](#known-issues)
+13. [Roadmap](#roadmap)
+14. [Credits & Legal](#credits--legal)
 
 ---
 
@@ -108,7 +102,7 @@ Levy is a creature of simple needs and very slow movement. He pays attention to 
 ### Levy has taken the rook. Now what?
 
 1. The creeping sound cuts out. Silence. Then **the Rook Sound** plays, at full volume, all the way through.
-2. Levy walks off with the rook, like it's a perfectly normal thing to do.
+2. Levy walks off with the rook, like it's a perfectly normal thing to do. In the same instant, and entirely behind your back, **you are paid in Rook Fragments** (more on those below).
 3. The rook is carried away at a slight tilt. It does not consent.
 4. The game waits for the sound to finish, because we respect the art, and then closes itself. **No "Game Over" screen. No retry button. No dignity.**
 5. A pop-up appears. It says:
@@ -126,6 +120,55 @@ Levy is a creature of simple needs and very slow movement. He pays attention to 
 6. You click OK. There is nothing else you can do.
 
 If you stop clicking fast in time, Levy gives up and wanders back off-screen at 5% of the journey per second, so it takes him about **20 seconds** to slouch all the way home. Take a breath. Click like a normal person. Or don't. We're not your mom, we're a rook.
+
+---
+
+## Rook Fragments
+
+<p align="center">
+  <img src="assets/rook_fragments.png" alt="A rook, shattered into pieces, surrounded by gold sparkles" width="160">
+</p>
+
+When a rook is taken from you, *something* has to be left behind. That something is **Rook Fragments**: the small, sparkly, deeply sad remains of a rook that was loved.
+
+### The one rule
+
+> **You can only earn Rook Fragments by getting caught by Levy.**
+
+Not by clicking a lot. Not by clicking a little. Not by closing the game at a "good" moment. If you quit while Levy is still shuffling toward you, you walk away with **nothing**, and the rook is fine, and you've learned nothing about loss. The only way to get paid is to let him take it.
+
+### How much you get
+
+**1 Rook Fragment for every 5 points** you'd racked up when he caught you. Round down. Levy does not do change.
+
+| Points when caught | Fragments |
+|--------------------|-----------|
+| 4 | 0 (he feels bad for you) |
+| 60 | 12 |
+| 100 | 20 |
+| 1,000 | 200 (please go outside) |
+
+You're paid **the instant Levy touches the rook**, and it's saved to disk right then. If you slam Alt+F4 during the getaway, the fragments are still yours. Levy is a thief, not a cheat.
+
+### Seeing them
+
+Close the game. Open it again. A **gold number** slides down from the top right of the window, next to a tiny shattered rook, and ticks upward until it reaches your total. It hangs there for a moment so you can feel something, then slides back up and away. If you have 0 fragments, it doesn't show up at all, because a gold 0 is just rude.
+
+### What can you spend them on?
+
+Nothing.
+
+*Yet.* Every great currency starts out useless. Salt, tulips, and the Beanie Baby all started out exactly this valuable.
+
+### Where they live
+
+Your fragments are stored in a tiny text file:
+
+```
+%APPDATA%\THE_ROOOOOOOOK\save.txt
+```
+
+It contains one line, like `fragments=12`. You can delete it to reset your fragments to zero, which is a fresh start and also a tragedy. You *can* edit it to give yourself a billion fragments, but the rook will know, and so will Levy. For testing, set the `ROOOK_SAVE_DIR` environment variable to put the file somewhere else.
 
 ---
 
@@ -164,58 +207,67 @@ If your antivirus gets suspicious too, I understand. A small program that opens 
 
 ## FAQ
 
-**Q: Is there a way to win?**
+**Q: Is there a way to win?**\
 A: No.
 
-**Q: Is there a way to lose?**
+**Q: Is there a way to lose?**\
 A: Yes, and you'll find it in about eight seconds.
 
-**Q: What is the highest score?**
+**Q: What is the highest score?**\
 A: There is no leaderboard. There is no save file. The number lives and dies with the window. Every run is a fresh rook, and every rook ends the same way. Chess players call this "the endgame." We call it Tuesday.
 
-**Q: Can I save my progress?**
+**Q: Can I save my progress?**\
 A: No. The rook is not yours to keep. You are merely babysitting it.
 
-**Q: Why did the game close by itself?**
+**Q: Why did the game close by itself?**\
 A: Because Levy took the rook. That's the design. That's the whole bit.
 
-**Q: Why did a pop-up appear that only says "Rook"?**
+**Q: Why did a pop-up appear that only says "Rook"?**\
 A: Because there is nothing more to say. We workshopped other messages ("Oh no!", "Levy wins!", "Please drink water") and none of them hit as hard as just saying the thing.
 
-**Q: Why is Levy "dehydrated"?**
+**Q: Why is Levy "dehydrated"?**\
 A: We don't want to talk about it. Please drink some water. Like, right now. We'll wait.
 
-**Q: Can I mute it?**
+**Q: Can I earn Rook Fragments without getting caught?**\
+A: No. You can *only* earn them by letting Levy take the rook. This is the central tragedy of the economy.
+
+**Q: I closed the game at 300 points. Where are my fragments?**\
+A: Nowhere. You left. The rook is unharmed and you have nothing. Come back when you're ready to suffer.
+
+**Q: Why didn't the gold number show up?**\
+A: You have 0 fragments. Get caught first. We said that already, a lot.
+
+**Q: Can I mute it?**\
 A: You can turn your PC's volume down. You cannot turn Levy down. These are different things.
 
-**Q: Why does the game take a few seconds to close after the rook is stolen?**
+**Q: Why does the game take a few seconds to close after the rook is stolen?**\
 A: Because the Rook Sound is still playing, and we're not going to cut it off mid-sound. That would be disrespectful to the rook, the sound, and the man.
 
-**Q: Why did the creeping sound start before I even saw Levy?**
+**Q: Why did the creeping sound start before I even saw Levy?**\
 A: He's walking in from off-screen. You hear things before you see them. That's called being prey.
 
-**Q: Can I fight Levy?**
+**Q: Can I fight Levy?**\
 A: You can fight him by clicking slower. This is the hardest boss fight in gaming, because the weapon is *patience*.
 
-**Q: Can I just click as fast as possible anyway?**
+**Q: Can I just click as fast as possible anyway?**\
 A: Yes! And Levy will take the rook in somewhere between five and ten seconds. People call this "speedrunning." There is no category for it. We checked.
 
-**Q: What if I click really slowly and never lose?**
+**Q: What if I click really slowly and never lose?**\
 A: Then you are a monk, and the number just goes up forever, and Levy sits in the dark, parched, watching. You are both winning and losing. Chess is a lie.
 
-**Q: Why does the title have so many Os?**
+**Q: Why does the title have so many Os?**\
 A: Because the rook is *tall*. It takes a lot of Os to get that high. Count them. There are eight. This was not an accident. Well. It was an accident the first time, and then we committed.
 
-**Q: Can I play with a controller?**
+**Q: Can I play with a controller?**\
 A: What would the controller click? The rook? Think about what you're asking.
 
-**Q: Is the rook okay?**
+**Q: Is the rook okay?**\
 A: No.
 
-**Q: Does the rook ever come back?**
+**Q: Does the rook ever come back?**\
 A: You can reopen the game and get a brand new rook, a brand new 0, and a brand new Levy, still thirsty. The old rook is gone. We don't talk about the old rook.
 
-**Q: Is Dehydrated Levy based on a real person?**
+**Q: Is Dehydrated Levy based on a real person?**\
 A: Dehydrated Levy is a creature. A mythical one. If he resembles anyone, that's a coincidence, and if he's thirsty, that's between him and his water bottle.
 
 ---
@@ -229,7 +281,7 @@ A: Dehydrated Levy is a creature. A mythical one. If he resembles anyone, that's
 | **RAM** | Enough for one rook | Enough for one rook and one Levy |
 | **GPU** | Something with OpenGL | Something with OpenGL that believes in itself |
 | **Sound** | Anything that makes noise | Anything that makes noise *and* regret |
-| **Storage** | About 2.2 MB (that's the rook, Levy, one font, two sounds, and some regret) | About 2.2 MB |
+| **Storage** | About 2.2 MB (that's the rook, Levy, one font, two sounds, and some regret), plus a save file the size of a sneeze | About 2.2 MB |
 | **Internet** | Never | Absolutely not |
 | **Mouse** | Required | A good one, you're going to need to restrain it |
 | **Patience** | Required | Required |
@@ -252,6 +304,9 @@ For people who like technical specifications, which is to say, nobody, but here 
 - **Approach Sound volume:** 4% when Levy first appears, rising smoothly to 100% when he reaches the rook
 - **Approach Sound behavior:** loops while Levy is around, stops when he's gone
 - **Rook Sound length:** about 3.5 seconds, and the game stays open for 3.8 seconds after the theft so it can finish
+- **Rook Fragments payout:** points ÷ 5, rounded down, paid and saved the moment Levy grabs the rook
+- **Save file:** `%APPDATA%\THE_ROOOOOOOOK\save.txt`, one line of plain text, written safely (to a temp file, then swapped in) so a crash mid-save can't eat your fragments
+- **Fragments banner:** gold, top right, slides in over 0.6 s while counting up (longer counts for bigger totals, 0.8 s to 3 s), holds for 0.9 s, slides out over 0.6 s
 - **Levy detection threshold:** 7 clicks within the last 1 second
 - **Levy approach speed:** starts slow, gets faster the more you click. His whole journey takes anywhere from a few seconds (frenzy) to... well, he'll make it, eventually.
 - **Levy retreat speed:** a leisurely 5% of the path per second
@@ -320,12 +375,18 @@ This also works. It's the same game. It's the same rook. Levy is equally thirsty
 cargo test
 ```
 
-There are **four** tests. They check that Levy:
+There are **seven** tests. The first four check that Levy:
 
 1. Never shows up if you click like a calm, well-adjusted adult
 2. Eventually takes the rook if you mash the mouse like a gremlin, but *not instantly* (he's slow, he's thirsty, give him a moment)
 3. Gives up and goes home if you calm down
 4. Gets *louder*, never quieter, as he gets closer (the Approach Sound only ever goes up)
+
+The other three are about money:
+
+5. Pay out exactly 1 Rook Fragment per 5 points, rounding down
+6. The save file round-trips, and shrugs off garbage (`fragments=banana` is treated as zero, as it should be)
+7. The gold banner slides in, only ever counts *up*, lands on exactly your total, holds, leaves, and then is gone
 
 Yes, we wrote unit tests for a man's emotional journey. That's how seriously this project takes itself, which is not at all, but with great rigor.
 
@@ -340,6 +401,7 @@ The QA department consisted of:
 - 🖥️ One virtual monitor that nobody was watching
 - ⚖️ Four unit tests
 - 🔊 One virtual sound card, with a recording device taped to it (figuratively)
+- 💾 One scratch save folder that was deleted and re-created more times than anyone should admit
 
 Using this setup, we confirmed that:
 
@@ -350,8 +412,14 @@ Using this setup, we confirmed that:
 - ✅ Levy's black photo background does not show as an ugly black square (it did at first, and it was a crime)
 - ✅ Silence at the start, then the Approach Sound fades in when Levy sets off and gets louder as he nears
 - ✅ The Rook Sound plays in full at the moment of the theft, *then* the game closes
+- ✅ Quitting early earns **no** save file and **no** fragments
+- ✅ Getting caught writes the correct fragment count to the save file
+- ✅ Reopening the game slides the gold number in from the top right, counts up to the right total, holds, and slides away, and just *opening* the game never changes your total
+- ✅ A brand-new player with 0 fragments does not see a banner
 
-What we did **not** do: run the finished Windows `.exe` on a real Windows PC with real speakers before shipping it. The audio was tested by recording the Linux build's output on a fake sound card and checking the volume graph, so it went up when Levy went closer, but no human ears have heard it come out of a Windows machine. We simply believed in it. If something goes wrong, that's a bug, and the bug is welcome to fight Levy.
+What a real human has confirmed: the game (rook, Levy, **and the audio**) works on a real Windows PC, which they announced to the world as "LMAO IT WORKS." That's the gold standard of QA.
+
+What we have **not** done: run the *Rook Fragments* update on a real Windows machine yet. That part was tested on the Linux build against a fake monitor, a fake sound card, and a robot with no feelings. If it misbehaves on Windows, that's a bug, and the bug is welcome to fight Levy.
 
 ---
 
@@ -363,6 +431,8 @@ What we did **not** do: run the finished Windows `.exe` on a real Windows PC wit
 - **After 18,446,744,073,709,551,615 clicks the number wraps back around to 0.** Please do not tell Levy. He'd wait it out.
 - **Sometimes Levy gets super close to the rook but then you slow down and he goes away.** This is not a bug. This is *suspense*.
 - **The Approach Sound restarts from the beginning every time Levy comes back.** That's not a bug, that's the sound of dread being recycled.
+- **You can't earn Rook Fragments if you never get caught.** Working as intended. Patience is poverty.
+- **Rook Fragments currently buy nothing.** Also working as intended. See: every currency in its first week.
 - **Levy sometimes shuffles right behind the number.** This is a feature. He knows what he's doing.
 - **Clicking the rook 61 times makes you feel powerful.** This is a known side effect. It will pass.
 
@@ -376,6 +446,8 @@ Planned features, in order of priority:
 - [x] A number
 - [x] A man who wants the rook
 - [x] Sound, so you can hear him coming
+- [x] Rook Fragments, so losing feels like progress
+- [ ] Something to spend Rook Fragments on *(we'll see)*
 - [ ] Water for Levy *(never)*
 - [ ] **THE ROOOOOOOOK 2: Queen's Gambit: Levy's Revenge** *(never)*
 - [ ] Multiplayer: one person is the rook, the other is Levy *(never)*
@@ -390,6 +462,7 @@ Planned features, in order of priority:
 
 - **Rook:** Provided by the author, who stands by their rook
 - **Levy:** Provided by the author, who is responsible for Levy
+- **Rook Fragments icon:** One rook, drawn from the original, cracked from an impact point and thrown apart, with gold sparkles added for tragic glamor
 - **Sounds:** Provided by the author (the Approach Sound and the Rook Sound), converted from MP3 to OGG so the game could play them
 - **Font:** [DejaVu Sans Bold](https://dejavu-fonts.github.io/), used under its own very generous free license
 - **Engine:** [macroquad](https://github.com/not-fl3/macroquad), a small, fast Rust game library that had no idea it would end up here
