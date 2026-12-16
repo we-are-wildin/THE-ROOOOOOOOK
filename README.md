@@ -14,13 +14,6 @@
 > *"Click the rook."*
 > — Everyone who has ever played this game, and also the game
 
-<p align="left">
-  <img src="https://img.shields.io/badge/claude-%23D97757.svg?style=for-the-badge&logo=claude&logoColor=white" alt="Claude" />
-  <img src="https://img.shields.io/badge/rust-%23000000.svg?style=for-the-badge&logo=rust&logoColor=white" alt="Rust" />
-  <img src="https://img.shields.io/badge/Fuck%20it-Ship%20it-blue?style=for-the-badge" alt="Fuck it">
-   <img src="https://img.shields.io/badge/LICENSE-THE%20UNLICENSE-red?style=for-the-badge" alt="LICENSE">
-</p>
-
 **THE ROOOOOOOOK** is a clicker game the way a staring contest is a sport: technically yes, and you will lose.
 
 **Rooks stolen to date:** every single one. Nobody has ever won. There is no winning. There is only a number, and a man who is thirsty.
@@ -207,7 +200,7 @@ So the shop is for **preparing**. Buy your shields, buy your water, close the me
 | Item | Price | What it does |
 |------|-------|--------------|
 | <img src="assets/icon_shield.png" width="32" align="center"> **Levy Protection** | **75** RF | Blocks Levy for **one strike**, then it breaks. You can hold up to **3** per run. |
-| <img src="assets/icon_water.png" width="32" align="center"> **Glass of Water** | **60** RF | Hydrates Levy. Stackable (no limit). Every glass makes it more likely that Levy shows up as [**Normal Levy**](#normal-levy). |
+| <img src="assets/icon_water.png" width="32" align="center"> **Glass of Water** | **60** RF | Hydrates Levy. Stackable **up to the 90% cap** (11 glasses). Every glass makes it more likely that Levy shows up as [**Normal Levy**](#normal-levy), but the water **wears off** with every visit. |
 
 #### Levy Protection
 
@@ -217,22 +210,36 @@ When a *Dehydrated* Levy reaches the rook and you have a shield, the shield **bu
 
 Each glass takes **20% of the remaining chance** that Levy stays dehydrated. So:
 
-| Glasses | Chance a new Levy is a Normal Levy |
-|---------|-----------------------------------|
+| Glasses | Chance a new Levy is a Normal Levy (fresh water) |
+|---------|--------------------------------------------------|
 | 0 | 0% |
 | 1 | 20% |
 | 2 | 36% |
 | 3 | 49% |
 | 5 | 67% |
 | 10 | 89% |
+| **11** | **90% (the cap)** |
 
-It never quite hits 100%. Some Levys are just thirsty no matter what you do. The shop even does the math for you: the current chance is printed right on the card.
+**The 90% cap.** The chance from water never goes above **90%**, and once your glasses reach it, **the shop refuses to sell you more.** The Glass of Water card shows how many you own out of the most you can hold (`owned 11/11`), and the button turns into a grey **MAX**. Some Levys are just thirsty no matter how much you spend, and the shop would rather not take your money for nothing. (A refused glass costs **nothing**.)
+
+**The water runs down.** Your glasses start every run at **100%** fresh. Every time a **Normal Levy strikes the rook**, the water goes stale by a random **5 to 10 percentage points**. That freshness multiplies your chance of getting a Normal Levy, so as your water wears off, he shows up less and less:
+
+| Water freshness | 11 glasses' chance (90% when fresh) |
+|-----------------|-------------------------------------|
+| 100% | 90% |
+| 90% | 81% |
+| 75% | 67.5% |
+| 50% | 45% |
+| 25% | 22.5% |
+| 0% | 0%: bone dry, Levy is thirsty again |
+
+It takes at least **10** Normal Levy visits to drain a fresh stack (if every roll is 10) and at most **20** (if every roll is 5). On average it's around 13. You'll see the freshness in the top left of the window as a small **blue percentage** under your glasses count (`x11` over `100%`), and every visit pops a little blue **-7%** (or whatever he took) to let you know.
 
 ### How it works with your wallet
 
 - Purchases come out of your Rook Fragments **immediately, and permanently**. They're saved the moment you buy. No refunds, no "quit to get my money back."
 - **Items only last for the current run.** A run ends when Levy takes the rook. If you quit with unused shields in your pocket, they vanish. They don't come back next time. Neither does the rook.
-- What you're carrying shows in the top left of the window (a tiny shield and glass with an `x3` and an `x1` next to them) so you always know what you have.
+- What you're carrying shows in the top left of the window (a tiny shield and glass with an `x3` and an `x1` next to them) so you always know what you have. Your glasses also show a blue **freshness percentage** underneath, which starts at 100% and runs down as Normal Levys visit.
 - The buy button turns **red** if you can't afford something, and says **MAX** when you're at 3 shields.
 
 ---
@@ -255,7 +262,7 @@ When Normal Levy reaches the rook, he doesn't steal it. He:
 2. **Moves the rook one square.** A chessboard fades in behind the rook and slides by exactly one square, like the rook got shoved to the next tile. It moves like a real rook: straight up, down, left, or right, *away* from where Levy came from.
 3. **Strolls off.** The board fades out. He leaves. You keep clicking. Nobody is stolen from, which feels deeply strange.
 
-Since fragments are paid out based on your points when you're eventually caught, Normal Levy is basically a **10% payout boost**, per visit, handed to you by a very friendly man. Every glass of water is an investment in that man.
+Since fragments are paid out based on your points when you're eventually caught, Normal Levy is basically a **10% payout boost**, per visit, handed to you by a very friendly man. Every glass of water is an investment in that man, an investment that loses 5 to 10% of its value every time he shows up. Enjoy him while he lasts.
 
 ### Spotting the difference
 
@@ -410,6 +417,15 @@ A: If the room is turning red and your rook is shaking, it's Dehydrated Levy, an
 **Q: Does Levy Protection block Normal Levy?**\
 A: There's nothing to block. Normal Levy is nice. He just wants to push your rook one square and increase your score.
 
+**Q: Why can't I buy more Glasses of Water?**\
+A: You've hit the cap. Your glasses already give Levy a 90% chance of showing up as Normal Levy, and the shop refuses to sell more past that. The card says `owned 11/11` and the button says MAX.
+
+**Q: What's the blue percentage under my glasses?**\
+A: How fresh your water still is. It starts at 100% each run. Every time a Normal Levy strikes the rook, it drops by a random 5 to 10 points, and your chance of getting a Normal Levy drops with it. At 0%, the water's all used up.
+
+**Q: Can I top the water back up?**\
+A: No. The shop only opens before your run starts, and every run starts with fresh water. Once you're in, it's stale-water-or-nothing.
+
 **Q: Why can't I buy a 4th shield?**\
 A: The cap is 3 per run. Levy only needs to win once.
 
@@ -487,8 +503,9 @@ For people who like technical specifications, which is to say, nobody, but here 
 - **No escape:** the game takes over the window's close request, so the X button, Alt+F4, and taskbar "Close window" all become a flag the game checks every frame. Outside the getaway the game honors it immediately. During the getaway (the 3.8 seconds after Levy touches the rook) it ignores it. A close request that arrives on the same frame as the theft loses
 - **Single instance:** a named Windows mutex (`Local\THE_ROOOOOOOOK_single_instance`, one per login session). A second copy finds the mutex already taken, brings the first copy's window to the front, shows a pop-up, and exits. The lock is released automatically when the game exits, however it exits (even a crash), so it can't get stuck. The little `--rook` pop-up helper skips this check, otherwise it could never say "Rook"
 - **Window:** 800 × 640 normally; when the shop is open it **really** grows to 1180 × 640, moving its left edge outward so the game stays exactly where it was on your screen. If your window is within 380 pixels of the left edge of your main screen, it stops at the edge and the game gets nudged right instead
-- **Shop prices:** Levy Protection 75 RF (max 3 per run), Glass of Water 60 RF (no max)
-- **Normal Levy odds:** `1 − 0.8ⁿ` for `n` glasses of water, rolled once each time Levy appears
+- **Shop prices:** Levy Protection 75 RF (max 3 per run), Glass of Water 60 RF (max 11 per run, because that's where the chance reaches 90%)
+- **Normal Levy odds:** `min(1 − 0.8ⁿ, 90%) × freshness` for `n` glasses of water, rolled once each time Levy appears. Freshness starts at 100% and drops by a random whole number between 5 and 10 every time a Normal Levy strikes the rook (it stops at 0%)
+- **Water cap:** you can't buy a glass once `1 − 0.8ⁿ` has reached 90%, which happens at 11 glasses. The shop shows `owned n/11` and a MAX button
 - **Normal Levy payout:** points × 1.1, rounded up (`ceil`), done in whole-number math so there's no floating-point nonsense
 - **Levy Protection knock-back:** sends Levy back to 25% of his path and wipes your click spree
 - **Menu lock:** P only opens the menu before the run starts. The run starts with your first click on the rook, and from then on P is ignored for good (closing a menu that's already open always works, but you can't click the rook while one is open, so that can't happen mid-run)
@@ -560,7 +577,7 @@ This also works. It's the same game. It's the same rook. Levy is equally thirsty
 cargo test
 ```
 
-There are **sixteen** tests. The first four check that Levy:
+There are **eighteen** tests. The first four check that Levy:
 
 1. Never shows up if you click like a calm, well-adjusted adult
 2. Eventually takes the rook if you mash the mouse like a gremlin, but *not instantly* (he's slow, he's thirsty, give him a moment)
@@ -573,20 +590,22 @@ The next three are about money:
 6. The save file round-trips, and shrugs off garbage (`fragments=banana` is treated as zero, as it should be)
 7. The gold banner slides in, only ever counts *up*, lands on exactly your total, holds, leaves, and then is gone
 
-The last eight are about the shop and its inhabitants:
+The last ten are about the shop, its water, and its inhabitants:
 
-8. Prices, the 3-shield cap, and purchases: a failed purchase costs *nothing*, and the 4th shield is refused for free
-9. Glasses of water raise the Normal Levy chance with every glass, and it never reaches 100%
-10. Normal Levy multiplies points by 1.1, rounding up (`10 → 11`, `11 → 13`, `1 → 2`, and `u64::MAX` stays `u64::MAX`, because no one is that good)
-11. The menu only opens before the run starts, and is locked for good after the first click
-12. A shield knocks Levy back and clears the click spree
-13. Normal Levy pushes the rook the way a rook would move (never diagonally, that's a bishop's job)
-14. The chessboard slides exactly one square, never backwards, and Levy leaves after
-15. The window slides open smoothly, stops at the edge of your main screen instead of falling off it, and doesn't get confused by a monitor to the left of your main one
+8. Prices and caps: a failed purchase costs *nothing*, the 4th shield is refused for free, and glasses of water stop selling at the cap (and a refused glass is free too)
+9. Glasses of water raise the Normal Levy chance with every glass, up to exactly 90%, and never past it, however much water you somehow have
+10. Stale water makes Normal Levy rarer: 50% fresh water means half the chance, 0% means none, and more than 100% fresh isn't a thing
+11. Water runs down by 5 to 10 points per strike, never below 0%, and it takes 10 to 20 strikes to drain a fresh stack
+12. Normal Levy multiplies points by 1.1, rounding up (`10 → 11`, `11 → 13`, `1 → 2`, and `u64::MAX` stays `u64::MAX`, because no one is that good)
+13. The menu only opens before the run starts, and is locked for good after the first click
+14. A shield knocks Levy back and clears the click spree
+15. Normal Levy pushes the rook the way a rook would move (never diagonally, that's a bishop's job)
+16. The chessboard slides exactly one square, never backwards, and Levy leaves after
+17. The window slides open smoothly, stops at the edge of your main screen instead of falling off it, and doesn't get confused by a monitor to the left of your main one
 
 And one more, because we were on a roll:
 
-16. Only one copy of the game can get in at a time. The second *and* third copies are refused, and once the first copy is gone a new one is let in
+18. Only one copy of the game can get in at a time. The second *and* third copies are refused, and once the first copy is gone a new one is let in
 
 Yes, we wrote unit tests for a man's emotional journey. That's how seriously this project takes itself, which is not at all, but with great rigor.
 
@@ -599,7 +618,7 @@ The QA department consisted of:
 - 🧪 One Linux machine
 - 🤖 One robot that clicked at about 12 clicks per second without feeling anything
 - 🖥️ One virtual monitor that nobody was watching
-- ⚖️ Sixteen unit tests
+- ⚖️ Eighteen unit tests
 - 🔊 One virtual sound card, with a recording device taped to it (figuratively)
 - 💾 One scratch save folder that was deleted and re-created more times than anyone should admit
 - 🧑 One **real human** with a **real Windows PC**, who is the only reason any of this counts
@@ -624,7 +643,9 @@ Using this setup, we confirmed that:
 - ✅ Pressing **P** before the first click opens the menu, and pressing it again closes it
 - ✅ After the first click on the rook, **P does nothing**, even after 4 seconds of not clicking at all (this one used to be a bug: the old lock only covered the first second after a click), and the "press P" hint is gone
 - ✅ Clicking where the SHOP button would be, mid-run, does nothing: the window stays 800 wide
-- ✅ With 12 glasses of water, Normal Levy shows up (no red screen), strikes for x1.1, and the chessboard slides one square and fades
+- ✅ With lots of water, Normal Levy shows up (no red screen), strikes for x1.1, and the chessboard slides one square and fades
+- ✅ Trying to buy 14 glasses of water buys exactly **11** (the cap) and then refuses: the balance dropped by exactly 11 × 60, the card says `owned 11/11` and the chance reads 90%, and the button says MAX
+- ✅ The blue freshness percentage under the glasses count starts at 100% and drops by 5 to 10 with each Normal Levy strike (seen going 100% → 90% → 83% → 74% in one run), with a blue `-N%` popup each time
 - ✅ With 3 shields, exactly 3 strikes get blocked (ring, "BLOCKED!", HUD count drops) and the 4th takes the rook and pays out fragments
 - ✅ Closing the window normally (a real close request, the same message the X button sends) still shuts the game right away when Levy isn't taking the rook
 - ✅ Close requests during the getaway are ignored: 11 in a row did nothing, and the game closed itself on schedule (about 3.9 seconds after the catch), with the "Rook" pop-up right after
@@ -659,6 +680,8 @@ Also not done: have a human try the one-copy-at-a-time rule on a real Windows PC
 - **You can't earn Rook Fragments if you never get caught.** Working as intended. Patience is poverty.
 - **You can't close the game during the getaway.** That's on purpose. It takes under four seconds. Breathe.
 - **You can't run two copies, even if you really want to.** That's the point. Also, during the few seconds after Levy takes the rook, the dying game still counts as running, so a too-eager relaunch will be politely refused.
+- **You can't stockpile unlimited water.** The shop stops at 11 glasses (the 90% cap). It's not a bug, it's an intervention.
+- **Your water gets stale.** Every Normal Levy visit costs 5 to 10 points of freshness, and you can't go back to the shop to restock because your run has started. Hydration is a one-time investment.
 - **Items don't carry over to the next run.** Shields and water last until the rook is taken or you quit. Rich people lose things too.
 - **You can't open the shop once your run has started.** Not mid-chase, not when Levy is far away, not when you've been standing still for a minute. Shop *before* you click.
 - **Normal Levy uses the same scary sound as the other Levy.** Not a bug. A trap.

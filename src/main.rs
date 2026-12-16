@@ -143,6 +143,11 @@ mod logic {
     pub const WATER_PRICE: u64 = 60;
     /// Each Glass of Water removes this fraction of the remaining "still dehydrated" odds.
     pub const WATER_STEP: f32 = 0.20;
+    /// The Normal Levy chance from glasses of water never goes above this, and you can't buy past it.
+    pub const WATER_CHANCE_CAP: f32 = 0.90;
+    /// Every Normal Levy strike wears the water down by a random amount in this range (percentage points).
+    pub const RUNDOWN_MIN: u32 = 5;
+    pub const RUNDOWN_MAX: u32 = 10;
     /// When a shield bounces Levy away, he lands this far along his path (not all the way home).
     pub const REPEL_TO: f32 = 0.25;
 
@@ -152,10 +157,18 @@ mod logic {
         Water,
     }
 
-    #[derive(Debug, Default, Clone, Copy, PartialEq)]
+    #[derive(Debug, Clone, Copy, PartialEq)]
     pub struct Inventory {
         pub shields: u32,
         pub water: u32,
+        /// How fresh the glasses are, in percent. Starts at 100 each run and runs down with every Normal Levy.
+        pub water_potency: u32,
+    }
+
+    impl Default for Inventory {
+        fn default() -> Self {
+            Inventory { shields: 0, water: 0, water_potency: 100 }
+        }
     }
 
     #[derive(Debug, PartialEq)]
@@ -174,7 +187,7 @@ mod logic {
 
     /// Try to buy one of `item`. Only changes anything on `Bought`.
     pub fn try_buy(item: Item, fragments: &mut u64, inv: &mut Inventory) -> BuyResult {
-        if item == Item::Shield && inv.shields >= SHIELD_MAX {
+        if is_maxed(item, inv) {
             return BuyResult::Maxed;
         }
         let cost = price(item);
@@ -189,10 +202,44 @@ mod logic {
         BuyResult::Bought
     }
 
-    /// Chance (0..1) that a freshly spawned Levy is the hydrated, Normal kind.
-    /// 0 glasses = 0%, and every glass helps a bit less than the one before (never quite 100%).
-    pub fn normal_levy_chance(glasses: u32) -> f32 {
+    /// Chance from `glasses` of brand-new water with no cap applied: every glass helps a bit less
+    /// than the one before. Only used to decide where the cap bites.
+    fn raw_water_chance(glasses: u32) -> f32 {
         1.0 - (1.0 - WATER_STEP).powi(glasses.min(60) as i32)
+    }
+
+    /// Chance (0..1) from `glasses` of fresh water, never above the 90% cap.
+    pub fn water_chance(glasses: u32) -> f32 {
+        raw_water_chance(glasses).min(WATER_CHANCE_CAP)
+    }
+
+    /// Chance (0..1) that a freshly spawned Levy is the hydrated, Normal kind: the glasses' chance,
+    /// scaled by how fresh the water still is (`potency_pct` 100 = fresh, 0 = all used up).
+    pub fn normal_levy_chance(glasses: u32, potency_pct: u32) -> f32 {
+        water_chance(glasses) * potency_pct.min(100) as f32 / 100.0
+    }
+
+    /// True once the glasses you hold have reached the 90% chance cap: no more water for you.
+    pub fn water_maxed(glasses: u32) -> bool {
+        raw_water_chance(glasses) >= WATER_CHANCE_CAP
+    }
+
+    /// How many glasses it takes to reach the cap (and so the most you can hold).
+    pub fn water_max_glasses() -> u32 {
+        (1..).find(|&n| water_maxed(n)).unwrap_or(u32::MAX)
+    }
+
+    /// Is `item` already at its purchase limit for this run?
+    pub fn is_maxed(item: Item, inv: &Inventory) -> bool {
+        match item {
+            Item::Shield => inv.shields >= SHIELD_MAX,
+            Item::Water => water_maxed(inv.water),
+        }
+    }
+
+    /// The water after one Normal Levy strike. `roll` (any number) is clamped into 5..=10 percentage points.
+    pub fn run_down(potency_pct: u32, roll: u32) -> u32 {
+        potency_pct.saturating_sub(roll.clamp(RUNDOWN_MIN, RUNDOWN_MAX))
     }
 
     /// Normal Levy multiplies your points by 1.1, rounded up so he's always worth at least +1.
@@ -441,27 +488,78 @@ mod logic {
             assert_eq!(try_buy(Item::Shield, &mut rf, &mut inv), BuyResult::Maxed);
             assert_eq!((rf, inv.shields), (before, 3), "the 4th shield is refused and free");
 
-            // Glasses of water stack with no cap
-            for _ in 0..20 {
+            // Glasses of water stack, but only until the chance hits the 90% cap
+            let mut bought = 0;
+            for _ in 0..100 {
                 rf = 60;
-                assert_eq!(try_buy(Item::Water, &mut rf, &mut inv), BuyResult::Bought);
-                assert_eq!(rf, 0);
+                match try_buy(Item::Water, &mut rf, &mut inv) {
+                    BuyResult::Bought => {
+                        bought += 1;
+                        assert_eq!(rf, 0);
+                    }
+                    BuyResult::Maxed => {
+                        assert_eq!(rf, 60, "a refused glass costs nothing");
+                        break;
+                    }
+                    BuyResult::TooPoor => panic!("had exactly enough"),
+                }
             }
-            assert_eq!(inv.water, 20);
+            assert_eq!(bought, water_max_glasses());
+            assert_eq!(inv.water, water_max_glasses());
+            assert!(is_maxed(Item::Water, &inv));
         }
 
         #[test]
-        fn glasses_of_water_make_normal_levy_likelier_but_never_certain() {
-            assert_eq!(normal_levy_chance(0), 0.0);
+        fn glasses_of_water_raise_the_chance_up_to_a_ninety_percent_cap() {
+            assert_eq!(water_chance(0), 0.0);
             let mut last = 0.0;
-            for g in 1..=40 {
-                let c = normal_levy_chance(g);
+            for g in 1..=water_max_glasses() {
+                let c = water_chance(g);
                 assert!(c > last, "chance should grow with every glass (g={g})");
-                assert!(c < 1.0);
+                assert!(c <= WATER_CHANCE_CAP);
                 last = c;
             }
-            assert!((normal_levy_chance(1) - 0.20).abs() < 1e-5);
-            assert!((normal_levy_chance(3) - 0.488).abs() < 1e-3);
+            assert!((water_chance(1) - 0.20).abs() < 1e-5);
+            assert!((water_chance(3) - 0.488).abs() < 1e-3);
+            // the cap: it lands exactly on 90% and never goes past it, however much water there is
+            assert_eq!(water_chance(water_max_glasses()), WATER_CHANCE_CAP);
+            assert_eq!(water_chance(500), WATER_CHANCE_CAP);
+            // one short of the limit you can still buy; at the limit you can't
+            assert_eq!(water_max_glasses(), 11);
+            assert!(!water_maxed(10));
+            assert!(water_maxed(11));
+        }
+
+        #[test]
+        fn stale_water_makes_normal_levy_rarer() {
+            assert_eq!(normal_levy_chance(5, 100), water_chance(5));
+            assert!((normal_levy_chance(5, 50) - water_chance(5) * 0.5).abs() < 1e-6);
+            assert_eq!(normal_levy_chance(5, 0), 0.0);
+            assert_eq!(normal_levy_chance(5, 250), water_chance(5), "potency can't be over 100%");
+            assert_eq!(normal_levy_chance(0, 100), 0.0);
+        }
+
+        #[test]
+        fn water_runs_down_five_to_ten_percent_per_normal_levy() {
+            assert_eq!(run_down(100, 5), 95);
+            assert_eq!(run_down(100, 7), 93);
+            assert_eq!(run_down(100, 10), 90);
+            assert_eq!(run_down(100, 1), 95, "a too-small roll is bumped up to 5");
+            assert_eq!(run_down(100, 99), 90, "a too-big roll is cut down to 10");
+            assert_eq!(run_down(3, 10), 0, "it stops at 0%, never below");
+            assert_eq!(run_down(0, 10), 0);
+            // fewest and most strikes it takes to drain a fresh stack: 10 and 20
+            let strikes_to_empty = |roll: u32| {
+                let (mut p, mut n) = (100, 0);
+                while p > 0 {
+                    p = run_down(p, roll);
+                    n += 1;
+                }
+                n
+            };
+            assert_eq!(strikes_to_empty(10), 10);
+            assert_eq!(strikes_to_empty(5), 20);
+            assert_eq!(Inventory::default().water_potency, 100, "every run starts with fresh water");
         }
 
         #[test]
@@ -886,7 +984,7 @@ const FLOATY_SECS: f32 = 1.4;
 
 // Shop layout (sidebar space has negative x: it's the strip to the left of the game area).
 const CARD_Y0: f32 = 112.0;
-const CARD_H: f32 = 228.0;
+const CARD_H: f32 = 244.0;
 const CARD_GAP: f32 = 12.0;
 
 fn card_y(i: usize) -> f32 {
@@ -938,7 +1036,7 @@ async fn game() {
         (
             Item::Water,
             "Glass of Water",
-            "Hydrates Levy so a Normal Levy can show up. He multiplies your points by 1.1 and pushes the rook a square.",
+            "Hydrates Levy so a Normal Levy can show up. He multiplies your points by 1.1 and pushes the rook a square. Wears off with each visit.",
             &water_tex,
         ),
     ];
@@ -1114,6 +1212,23 @@ async fn game() {
                                     color: GOLD,
                                     size: 54,
                                 });
+                                // The water wears off a little every time a Normal Levy gets his visit.
+                                if inv.water > 0 {
+                                    let roll = rand::gen_range(logic::RUNDOWN_MIN, logic::RUNDOWN_MAX + 1);
+                                    let before = inv.water_potency;
+                                    inv.water_potency = logic::run_down(before, roll);
+                                    let lost = before - inv.water_potency;
+                                    if lost > 0 {
+                                        let water_x = 16.0 + if inv.shields > 0 { 108.0 } else { 0.0 } + 46.0 + 28.0;
+                                        floaties.push(Floaty {
+                                            text: format!("-{lost}%"),
+                                            pos: vec2(water_x, 132.0),
+                                            t: 0.0,
+                                            color: Color::new(0.45, 0.78, 1.0, 1.0),
+                                            size: 30,
+                                        });
+                                    }
+                                }
                                 danger.reset();
                                 phase = Phase::Pushed { t: 0.0, dir: vec2(px, py) };
                             }
@@ -1125,7 +1240,7 @@ async fn game() {
                         // He's about to appear: pick a random side to come from, and whether
                         // the glasses of water have worked on him.
                         path = make_path(center, rand::gen_range(0.0, std::f32::consts::TAU));
-                        levy_kind = if rand::gen_range(0.0, 1.0) < logic::normal_levy_chance(inv.water) {
+                        levy_kind = if rand::gen_range(0.0, 1.0) < logic::normal_levy_chance(inv.water, inv.water_potency) {
                             LevyKind::Normal
                         } else {
                             LevyKind::Dehydrated
@@ -1301,12 +1416,16 @@ async fn game() {
 
         // --- what you're carrying this run (top left) ---
         let mut hx = 16.0;
-        for (count_owned, tex) in [(inv.shields, &shield_tex), (inv.water, &water_tex)] {
-            if count_owned > 0 {
-                draw_texture_ex(tex, hx, 14.0, WHITE, DrawTextureParams { dest_size: Some(vec2(40.0, 40.0)), ..Default::default() });
-                draw_left_text(&format!("x{count_owned}"), &font, hx + 46.0, 44.0, 28, WHITE);
-                hx += 108.0;
-            }
+        if inv.shields > 0 {
+            draw_texture_ex(&shield_tex, hx, 14.0, WHITE, DrawTextureParams { dest_size: Some(vec2(40.0, 40.0)), ..Default::default() });
+            draw_left_text(&format!("x{}", inv.shields), &font, hx + 46.0, 44.0, 28, WHITE);
+            hx += 108.0;
+        }
+        if inv.water > 0 {
+            draw_texture_ex(&water_tex, hx, 14.0, WHITE, DrawTextureParams { dest_size: Some(vec2(40.0, 40.0)), ..Default::default() });
+            draw_left_text(&format!("x{}", inv.water), &font, hx + 46.0, 44.0, 28, WHITE);
+            // how fresh the water still is: starts at 100%, runs down with every Normal Levy
+            draw_left_text(&format!("{}%", inv.water_potency), &font, hx + 46.0, 64.0, 18, Color::new(0.45, 0.78, 1.0, 1.0));
         }
 
         // --- dim the game while it's frozen in P mode ---
@@ -1380,7 +1499,7 @@ async fn game() {
 
                 let owned_text = match item {
                     Item::Shield => format!("owned {}/{}", inv.shields, logic::SHIELD_MAX),
-                    Item::Water => format!("owned {}", inv.water),
+                    Item::Water => format!("owned {}/{}", inv.water, logic::water_max_glasses()),
                 };
                 draw_left_text(&owned_text, &font, px + 106.0, cy + 68.0, 17, Color::new(0.6, 0.6, 0.66, 1.0));
 
@@ -1390,13 +1509,13 @@ async fn game() {
                     ty += 20.0;
                 }
                 if *item == Item::Water {
-                    let chance = logic::normal_levy_chance(inv.water) * 100.0;
+                    let chance = logic::normal_levy_chance(inv.water, inv.water_potency) * 100.0;
                     draw_left_text(&format!("Normal Levy chance: {chance:.0}%"), &font, px + 28.0, ty + 4.0, 15, Color::new(0.45, 0.78, 1.0, 1.0));
                 }
 
                 // price + BUY
                 let afford = fragments >= price;
-                let maxed = *item == Item::Shield && inv.shields >= logic::SHIELD_MAX;
+                let maxed = logic::is_maxed(*item, &inv);
                 let r = buy_rect(i);
                 draw_texture_ex(&frag_tex, px + 26.0, r.y + 2.0, WHITE, DrawTextureParams { dest_size: Some(vec2(36.0, 36.0)), ..Default::default() });
                 let price_col = if afford { GOLD } else { Color::new(0.85, 0.35, 0.3, 1.0) };
